@@ -1395,17 +1395,20 @@ select.pendo-input__field {
     margin: var(--pendo-spacing-sm) 0;
 }
 
+/* A fieldset defaults to `min-inline-size: min-content`, which grew it past the guide to fit a long
+ * scale instead of letting the scale shrink. */
 .pendo-poll__fieldset {
     border: none;
     margin: 0;
     padding: 0;
+    min-inline-size: 0;
 }
 
 .pendo-poll__question {
     display: block;
-    font-size: 0.9375rem;
-    font-weight: 500;
-    color: var(--pendo-text);
+    font-size: var(--pendo-poll-question-font-size, 0.9375rem);
+    font-weight: var(--pendo-poll-question-font-weight, 500);
+    color: var(--pendo-poll-question-color, var(--pendo-text));
     margin-bottom: var(--pendo-spacing-sm);
 }
 
@@ -1572,22 +1575,29 @@ select.pendo-input__field {
    pendo-number-scale
    ============================================================================= */
 
+/* The wrapper takes the wider of the button row and the two end labels, and the buttons grow to fill
+ * it, so the first and last buttons always sit over the labels' outer edges. They also shrink below
+ * their 36px, so a 0–10 scale stays on one line in a narrow guide. */
 .pendo-number-scale__wrapper {
     display: inline-block;
+    width: var(--pendo-number-scale-width, auto);
+    max-width: 100%;
 }
 
 .pendo-number-scale__scale {
     display: flex;
-    gap: 4px;
+    gap: var(--pendo-number-scale-gap, 4px);
 }
 
 .pendo-number-scale__item {
     display: flex;
+    flex: 1 1 auto;
     align-items: center;
     justify-content: center;
-    min-width: 36px;
+    width: 36px;
+    min-width: 0;
     height: 36px;
-    padding: 0 8px;
+    padding: 0 4px;
     border: 1px solid var(--pendo-border);
     border-radius: 4px;
     background: var(--pendo-bg);
@@ -1618,6 +1628,7 @@ select.pendo-input__field {
 .pendo-number-scale__labels {
     display: flex;
     justify-content: space-between;
+    gap: var(--pendo-spacing-sm);
     margin-top: 6px;
 }
 

@@ -120,6 +120,19 @@ export const themeTokens = [
     { name: '--pendo-accordion-label-font-weight', default: '600', selector: 'pendo-accordion-item::part(label)', property: 'font-weight' },
     { name: '--pendo-accordion-body-padding', default: '0 var(--pendo-spacing-xs) var(--pendo-spacing-sm)', selector: 'pendo-accordion-item::part(content)', property: 'padding' },
 
+    // ---- Polls -------------------------------------------------------------
+    // Each poll rebuilds its question from the `question` attribute, so a style on the authored tag
+    // never reaches it; these are the supported route, for every poll.
+    { name: '--pendo-poll-question-font-size', default: '0.9375rem', selector: '.pendo-poll__question', property: 'font-size' },
+    { name: '--pendo-poll-question-font-weight', default: '500', selector: '.pendo-poll__question', property: 'font-weight' },
+    { name: '--pendo-poll-question-color', default: 'var(--pendo-text)', selector: '.pendo-poll__question', property: 'color' },
+
+    // ---- Number scale ------------------------------------------------------
+    // The width is the scale's, not the card's: `100%` spreads the buttons across the guide, and the
+    // end labels follow, since the buttons grow to fill it.
+    { name: '--pendo-number-scale-width', default: 'auto', selector: '.pendo-number-scale__wrapper', property: 'width' },
+    { name: '--pendo-number-scale-gap', default: '4px', selector: '.pendo-number-scale__scale', property: 'gap' },
+
     // ---- NPS ---------------------------------------------------------------
     { name: '--pendo-nps-score-bg', default: 'var(--pendo-bg)', selector: '.pendo-nps__score', property: 'background' },
     { name: '--pendo-nps-score-border', default: '1px solid var(--pendo-border)', selector: '.pendo-nps__score', property: 'border' },

@@ -6,6 +6,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { registerGuideComponents } from '../src/register.js';
+import { ruleBody } from './css-source.js';
 
 registerGuideComponents();
 
@@ -193,6 +194,21 @@ describe('scale polls', () => {
         const responses = collectResponses(() => poll.querySelectorAll(option)[2].click());
 
         expect(responses).toEqual([{ pollId: 'p1', value: 3, type: 'NumberScale' }]);
+    });
+});
+
+describe('number scale layout', () => {
+    // jsdom does no layout, so the alignment is held by the rules that produce it: a shrink-wrapped
+    // wrapper sized by the wider of the row and the labels, and buttons that grow to fill it.
+    it('lines the first and last buttons up with the end labels', () => {
+        expect(ruleBody('.pendo-number-scale__wrapper')).toContain('display: inline-block;');
+        expect(ruleBody('.pendo-number-scale__item')).toContain('flex: 1 1 auto;');
+        expect(ruleBody('.pendo-number-scale__labels')).toContain('justify-content: space-between;');
+    });
+
+    it('lets a long scale shrink to the guide instead of overflowing it', () => {
+        expect(ruleBody('.pendo-poll__fieldset')).toContain('min-inline-size: 0;');
+        expect(ruleBody('.pendo-number-scale__item')).toContain('min-width: 0;');
     });
 });
 

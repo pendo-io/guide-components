@@ -880,6 +880,24 @@ shadow parts `label`, `icon` (also `icon-open` while the item is open) and
 An item's body is a content region, so `--pendo-content-gap` and
 `--pendo-divider-spacing` space its blocks too.
 
+### Theme polls
+
+Each poll rebuilds its inside from its attributes, so a style on the authored tag
+does not reach its question or its buttons. Set these properties instead, on the
+poll's tag or on the guide:
+
+| Property | Applies to | Default |
+|----------|------------|---------|
+| `--pendo-poll-question-font-size` | every poll's question text size | `0.9375rem` |
+| `--pendo-poll-question-font-weight` | every poll's question text weight | `500` |
+| `--pendo-poll-question-color` | every poll's question text colour | `--pendo-text` |
+| `--pendo-number-scale-width` | a number scale's width; `100%` spreads it across the guide | `auto` |
+| `--pendo-number-scale-gap` | the space between a number scale's buttons | `4px` |
+
+A number scale is as wide as its buttons or its two end labels, whichever is
+wider, and its buttons fill that width, so the first and last buttons sit over the
+labels. It stays on one line, shrinking its buttons in a narrow guide.
+
 ### The contract as data
 
 The full list — names, defaults, and the rule each one lands in — ships with the
