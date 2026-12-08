@@ -32,6 +32,48 @@ function themeTokensManifest() {
     };
 }
 
+let renderDom;
+
+/**
+ * A DOM with the components registered, made once per process: the components extend this window's
+ * `HTMLElement`, so a second window could not define them again.
+ */
+async function registeredDom() {
+    renderDom ??= (async () => {
+        const { JSDOM } = await import('jsdom');
+        const { window } = new JSDOM('<!doctype html><html><head></head><body></body></html>', { pretendToBeVisual: true });
+        for (const name of ['HTMLElement', 'customElements', 'Node', 'Event', 'CustomEvent', 'getComputedStyle', 'requestAnimationFrame', 'cancelAnimationFrame']) {
+            globalThis[name] = typeof window[name] === 'function' && !/^[A-Z]/.test(name) ? window[name].bind(window) : window[name];
+        }
+        globalThis.window = window;
+        globalThis.document = window.document;
+        const { registerGuideComponents } = await import('./src/register.js');
+        registerGuideComponents();
+    })();
+    return renderDom;
+}
+
+/**
+ * Publishes what a style on each element's tag reaches, generated from the stylesheet and the
+ * rendered elements by `scripts/style-contract.js`, so it cannot fall behind either.
+ */
+function styleContractManifest() {
+    return {
+        name: 'style-contract-manifest',
+        async generateBundle() {
+            await registeredDom();
+            const { generateStyleContract } = await import('./scripts/style-contract.js');
+            const { elements, unusedNotes } = generateStyleContract(readFileSync(new URL('./src/styles/defaults.css', import.meta.url), 'utf8'));
+            for (const note of unusedNotes) this.warn(`style contract note matches nothing: ${note.element} ${note.property}`);
+            this.emitFile({
+                type: 'asset',
+                fileName: 'style-contract.json',
+                source: JSON.stringify({ version: pkg.version, elements }, null, 2) + '\n'
+            });
+        }
+    };
+}
+
 export default [
     // ESM build
     {
@@ -44,6 +86,7 @@ export default [
         plugins: [
             css({ output: 'pendo-guide-components.css' }),
             themeTokensManifest(),
+            styleContractManifest(),
             production && terser()
         ]
     },

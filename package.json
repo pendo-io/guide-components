@@ -1,6 +1,6 @@
 {
   "name": "@pendo/guide-components",
-  "version": "0.17.0",
+  "version": "0.18.0",
   "description": "Custom elements for rendering Pendo HTML guides",
   "main": "dist/pendo-guide-components.js",
   "module": "dist/pendo-guide-components.esm.js",
@@ -12,6 +12,7 @@
     },
     "./styles": "./dist/pendo-guide-components.css",
     "./theme-tokens": "./dist/theme-tokens.json",
+    "./style-contract": "./dist/style-contract.json",
     "./dist/*": "./dist/*"
   },
   "files": [
