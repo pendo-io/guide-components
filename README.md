@@ -916,6 +916,49 @@ An unrecognised custom property is never read, so a one-sided rename is silent:
 the control keeps accepting values and the guide keeps rendering the default.
 Checking against this artifact turns that into a failing test.
 
+### What a style on a tag reaches
+
+Many elements build inner elements that set their own paint, and some reset
+their own box with `!important`, so a style on the authored tag can do nothing.
+`style="font-size: 18px"` on a `<pendo-button>` never reaches the button, and
+`style="color: red"` on a poll never reaches its question. The package ships,
+for every element, each property that a style on the tag does not apply, and the
+route that works instead:
+
+```javascript
+import contract from '@pendo/guide-components/style-contract' with { type: 'json' };
+
+// contract.elements: [{ element, blocked: [...], discardsStyle? }, ...]
+// Each blocked entry: { property, when?, by: [{ selector, tokens? }], setOn?, instead? }
+```
+
+- A property absent from an element's `blocked` list reaches that element. An
+  entry for a shorthand (`border`, `background`, `padding`) covers its longhands.
+- `when` is a selector the tag must also match, such as a button's `variant`.
+- `by` lists the rules that win over the declaration. A rule's `tokens` carry
+  the same intent for the part it styles: set them on the tag itself, or on
+  `setOn` when it is given. A rule with no `tokens` has no setting. A box
+  shorthand split per axis is ordered `[block, inline]`.
+- `instead` says what to do when the tokens do not cover the request.
+- `discardsStyle: true` marks an element the runtime rebuilds without its
+  attributes, such as `<pendo-list-item>`, so every property on it is lost.
+
+The build generates the contract (`scripts/style-contract.js`) by rendering each
+element and reading `defaults.css`. A property on a tag is blocked when a rule on
+the tag declares it `!important`, or when it is inherited and an element the
+runtime builds inside the tag sets its own value. A text control built inside the
+tag (a `<button>`, `<input>` or `<textarea>`) also blocks the inherited
+properties the browser's own stylesheet sets on it, unless a rule takes them
+back with `all` or a value of its own. Each element is rendered at rest, with no
+state such as checked or selected. The tokens are the ones those rules read
+first.
+
+`src/styles/style-contract-notes.js` holds what the stylesheet cannot say: the
+`instead` text, and the few cases where an inner element paints over the host.
+Add an element's markup to `samples` in the generator when you register it; a
+test fails until you do. A note that no longer matches a generated entry fails a
+test too.
+
 ### Scoped override (higher specificity)
 
 ```css
@@ -981,6 +1024,7 @@ src/
 │   └── pendo-emoji-scale.js
 └── styles/
     ├── defaults.css      # Default component styles
+    ├── style-contract-notes.js # Hand-kept notes for the generated style contract
     └── theme-tokens.js   # The themeable custom properties, as data
 ```
 
@@ -992,6 +1036,7 @@ The build produces:
 - `dist/pendo-guide-components.js` - IIFE for script tags
 - `dist/pendo-guide-components.css` - Component styles
 - `dist/theme-tokens.json` - The themeable custom properties and their defaults
+- `dist/style-contract.json` - What a style on each element's tag reaches, and the route when it does not
 
 ## License
 
